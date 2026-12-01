@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#102b23">
+<title>Marché DZ - Acheter, vendre et enchérir</title>
+<style>
+:root {
+  --green:#12372b;
+  --gold:#e8b94e;
+  --bg:#f5f6f2;
+  --white:#fff;
+  --text:#202820;
+}
+*{box-sizing:border-box}
+body{
+  margin:0;
+  font-family:Arial,sans-serif;
+  background:var(--bg);
+  color:var(--text);
+}
+header{
+  background:var(--green);
+  color:white;
+  padding:20px 16px;
+}
+.top{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+}
+.logo{font-size:25px;font-weight:bold}
+.logo span{color:var(--gold)}
+button,select,input,textarea{font:inherit}
+.lang{
+  background:white;
+  border:0;
+  border-radius:8px;
+  padding:8px;
+}
+.hero{
+  padding:25px 18px;
+  background:var(--green);
+  color:white;
+}
+.hero h1{font-size:27px;margin:0 0 10px}
+.hero p{color:#d7e3dc;line-height:1.5}
+.gold{color:var(--gold)}
+.search{
+  display:flex;
+  gap:8px;
+  margin-top:18px;
+}
+.search input{
+  flex:1;
+  min-width:0;
+  padding:13px;
+  border:0;
+  border-radius:9px;
+}
+.search button,.primary{
+  background:var(--gold);
+  border:0;
+  border-radius:9px;
+  padding:12px 16px;
+  font-weight:bold;
+  color:#263126;
+}
+main{padding:18px 14px 95px}
+.section-title{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  margin:22px 0 13px;
+}
+.section-title h2{font-size:20px;margin:0}
+.categories{
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:9px;
+}
+.category{
+  background:white;
+  padding:15px 5px;
+  border-radius:12px;
+  text-align:center;
+  font-size:13px;
+}
+.category b{display:block;font-size:25px;margin-bottom:7px}
+.products{
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:12px;
+}
+.product{
+  background:white;
+  border-radius:13px;
+  overflow:hidden;
+  box-shadow:0 2px 9px #0000000b;
+}
+.product-image{
+  height:105px;
+  display:grid;
+  place-items:center;
+  background:#e9eee9;
+  font-size:45px;
+}
+.product-info{padding:11px}
+.product h3{font-size:15px;margin:0 0 8px}
+.price{font-weight:bold;color:var(--green)}
+.muted{font-size:12px;color:#737b73}
+.auction{
+  background:#fff6df;
+  padding:14px;
+  border-radius:12px;
+  margin-top:12px;
+}
+.auction strong{color:#79520a}
+.panel{
+  background:white;
+  padding:17px;
+  border-radius:13px;
+  margin-top:15px;
+}
+.panel input,.panel textarea,.panel select{
+  width:100%;
+  padding:12px;
+  border:1px solid #ddd;
+  border-radius:8px;
+  margin:7px 0 13px;
+}
+.panel label{font-size:14px;font-weight:bold}
+.panel button{width:100%;margin-top:8px}
+.page{display:none}
+.page.active{display:block}
+nav{
+  position:fixed;
+  bottom:0;
+  left:0;
+  right:0;
+  display:flex;
+  justify-content:space-around;
+  background:white;
+  border-top:1px solid #ddd;
+  padding:10px 2px;
+  z-index:5;
+}
+nav button{
+  background:none;
+  border:0;
+  color:#68736b;
+  font-size:11px;
+}
+nav button span{display:block;font-size:21px;margin-bottom:3px}
+nav button.selected{color:var(--green);font-weight:bold}
+.notice{
+  font-size:12px;
+  color:#737b73;
+  line-height:1.5;
+  margin-top:14px;
+}
+footer{text-align:center;padding:18px;color:#7b827c;font-size:12px}
+[dir="rtl"]{text-align:right}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="top">
+    <div class="logo">🛒 Marché <span>DZ</span></div>
+    <select class="lang" id="language" onchange="changeLanguage()">
+      <option value="fr">Français</option>
+      <option value="ar">العربية</option>
+    </select>
+  </div>
+</header>
+
+<section class="hero">
+  <h1 data-fr="Bienvenue sur Marché DZ 🇩🇿"
+      data-ar="مرحبا بكم في سوق الجزائر 🇩🇿">
+    Bienvenue sur Marché DZ 🇩🇿
+  </h1>
+  <p data-fr="Achetez, vendez et participez aux enchères partout en Algérie."
+     data-ar="اشترِ وبع وشارك في المزادات عبر كامل الجزائر.">
+    Achetez, vendez et participez aux enchères partout en Algérie.
+  </p>
+  <div class="search">
+    <input id="search" placeholder="Rechercher un produit...">
+    <button onclick="searchProducts()">🔍</button>
+  </div>
+</section>
+
+<main>
+  <section id="home" class="page active">
+    <div class="section-title"><h2 data-fr="Catégories" data-ar="الأقسام">Catégories</h2></div>
+    <div class="categories">
+      <div class="category"><b>📱</b><span data-fr="Téléphones" data-ar="هواتف">Téléphones</span></div>
+      <div class="category"><b>🚗</b><span data-fr="Voitures" data-ar="سيارات">Voitures</span></div>
+      <div class="category"><b>🏠</b><span data-fr="Immobilier" data-ar="عقارات">Immobilier</span></div>
+      <div class="category"><b>💻</b><span data-fr="Informatique" data-ar="إعلام آلي">Informatique</span></div>
+      <div class="category"><b>👕</b><span data-fr="Vêtements" data-ar="ملابس">Vêtements</span></div>
+      <div class="category"><b>📦</b><span data-fr="Autres" data-ar="أخرى">Autres</span></div>
+    </div>
+
+    <div class="section-title">
+      <h2 data-fr="Annonces" data-ar="الإعلانات">Annonces</h2>
+    </div>
+    <div class="products" id="products">
+      <article class="product" data-name="Téléphone Samsung">
+        <div class="product-image">📱</div>
+        <div class="product-info">
+          <h3>Samsung Galaxy</h3>
+          <div class="price">45 000 DA</div>
+          <div class="muted">Alger · Exemple</div>
+        </div>
+      </article>
+      <article class="product" data-name="Ordinateur portable">
+        <div class="product-image">💻</div>
+        <div class="product-info">
+          <h3>PC portable</h3>
+          <div class="price">65 000 DA</div>
+          <div class="muted">Constantine · Exemple</div>
+        </div>
+      </article>
+      <article class="product" data-name="Voiture">
+        <div class="product-image">🚗</div>
+        <div class="product-info">
+          <h3>Voiture occasion</h3>
+          <div class="price">1 800 000 DA</div>
+          <div class="muted">Oran · Exemple</div>
+        </div>
+      </article>
+      <article class="product" data-name="Montre">
+        <div class="product-image">⌚</div>
+        <div class="product-info">
+          <h3>Montre</h3>
+          <div class="price">12 000 DA</div>
+          <div class="muted">Béjaïa · Exemple</div>
+        </div>
+      </article>
+    </div>
+
+    <div class="section-title">
+      <h2 data-fr="Enchères en vedette 🔨" data-ar="مزادات مميزة 🔨">Enchères en vedette 🔨</h2>
+    </div>
+    <div class="auction">
+      <strong data-fr="Enchère de démonstration" data-ar="مزاد تجريبي">Enchère de démonstration</strong>
+      <p>⌚ Montre de collection</p>
+      <p>Prix de départ : <b>5 000 DA</b></p>
+      <div class="muted">Exemple uniquement — aucune enchère réelle.</div>
+    </div>
+  </section>
+
+  <section id="buy" class="page">
+    <h2 data-fr="Acheter" data-ar="شراء">Acheter</h2>
+    <p data-fr="Découvre les annonces disponibles."
+       data-ar="اكتشف الإعلانات المتاحة.">Découvre les annonces disponibles.</p>
+    <div class="products" id="buyProducts"></div>
+  </section>
+
+  <section id="sell" class="page">
+    <h2 data-fr="Vendre un produit" data-ar="بيع منتج">Vendre un produit</h2>
+    <div class="panel">
+      <label data-fr="Nom du produit" data-ar="اسم المنتج">Nom du produit</label>
+      <input id="productName" placeholder="Exemple : Téléphone">
+      <label data-fr="Prix en DA" data-ar="السعر بالدينار">Prix en DA</label>
+      <input id="productPrice" type="number" placeholder="Exemple : 30000">
+      <label data-fr="Wilaya" data-ar="الولاية">Wilaya</label>
+      <input id="wilaya" placeholder="Exemple : Béjaïa">
+      <button class="primary" onclick="addProduct()"
+        data-fr="Ajouter l'annonce" data-ar="إضافة الإعلان">Ajouter l'annonce</button>
+      <p class="notice">Prototype : l'annonce est ajoutée temporairement sur cet écran. Elle n'est pas encore publiée sur un serveur.</p>
+    </div>
+  </section>
+
+  <section id="auction" class="page">
+    <h2 data-fr="Enchères 🔨" data-ar="المزادات 🔨">Enchères 🔨</h2>
+    <div class="auction">
+      <h3>⌚ Montre de collection</h3>
+      <p>Prix de départ : 5 000 DA</p>
+      <p class="muted">Enchère de démonstration, pas de mise réelle.</p>
+    </div>
+    <div class="auction">
+      <h3>📱 Smartphone</h3>
+      <p>Prix de départ : 20 000 DA</p>
+      <p class="muted">Enchère de démonstration, pas de mise réelle.</p>
+    </div>
+  </section>
+
+  <section id="account" class="page">
+    <h2 data-fr="Mon compte" data-ar="حسابي">Mon compte</h2>
+    <div class="panel">
+      <p>👤 <span data-fr="Bienvenue sur Marché DZ" data-ar="مرحبا بك في سوق الجزائر">Bienvenue sur Marché DZ</span></p>
+      <p class="notice" data-fr="La création de compte et la connexion sécurisée seront ajoutées dans une prochaine étape."
+         data-ar="سيتم إضافة إنشاء الحساب وتسجيل الدخول الآمن في مرحلة قادمة.">
+        La création de compte et la connexion sécurisée seront ajoutées dans une prochaine étape.
+      </p>
+    </div>
+  </section>
+
+  <section id="wallet" class="page">
+    <h2 data-fr="Portefeuille" data-ar="المحفظة">Portefeuille</h2>
+    <div class="panel">
+      <h3>0 DA</h3>
+      <p class="notice" data-fr="Portefeuille de démonstration. Aucun argent réel n'est stocké ou transféré."
+         data-ar="محفظة تجريبية. لا يتم تخزين أو تحويل أموال حقيقية.">
+        Portefeuille de démonstration. Aucun argent réel n'est stocké ou transféré.
+      </p>
+    </div>
+  </section>
+</main>
+
+<nav>
+  <button class="selected" onclick="showPage('home',this)"><span>🏠</span><span data-fr="Accueil" data-ar="الرئيسية">Accueil</span></button>
+  <button onclick="showPage('buy',this)"><span>🛍️</span><span data-fr="Acheter" data-ar="شراء">Acheter</span></button>
+  <button onclick="showPage('sell',this)"><span>➕</span><span data-fr="Vendre" data-ar="بيع">Vendre</span></button>
+  <button onclick="showPage('auction',this)"><span>🔨</span><span data-fr="Enchères" data-ar="مزادات">Enchères</span></button>
+  <button onclick="showPage('account',this)"><span>👤</span><span data-fr="Compte" data-ar="حسابي">Compte</span></button>
+</nav>
+
+<footer>Marché DZ 🇩🇿 · Prototype de démonstration</footer>
+
+<script>
+function showPage(id,button){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  document.querySelectorAll('nav button').forEach(b=>b.classList.remove('selected'));
+  button.classList.add('selected');
+}
+function changeLanguage(){
+  const lang=document.getElementById('language').value;
+  document.documentElement.lang=lang;
+  document.documentElement.dir=lang==='ar'?'rtl':'ltr';
+  document.querySelectorAll('[data-fr]').forEach(el=>{
+    el.textContent=el.getAttribute('data-'+lang);
+  });
+  document.getElementById('search').placeholder=
+    lang==='ar'?'ابحث عن منتج...':'Rechercher un produit...';
+}
+function searchProducts(){
+  const q=document.getElementById('search').value.toLowerCase();
+  document.querySelectorAll('#products .product').forEach(p=>{
+    p.style.display=p.dataset.name.toLowerCase().includes(q)?'block':'none';
+  });
+}
+function addProduct(){
+  const name=document.getElementById('productName').value.trim();
+  const price=document.getElementById('productPrice').value;
+  const wilaya=document.getElementById('wilaya').value.trim();
+  if(!name||!price||!wilaya){
+    alert('Remplis les trois champs.');
+    return;
+  }
+  const article=document.createElement('article');
+  article.className='product';
+  article.innerHTML='<div class="product-image">📦</div><div class="product-info"><h3></h3><div class="price"></div><div class="muted"></div></div>';
+  article.querySelector('h3').textContent=name;
+  article.querySelector('.price').textContent=Number(price).toLocaleString('fr-FR')+' DA';
+  article.querySelector('.muted').textContent=wilaya+' · Démonstration';
+  document.getElementById('products').prepend(article);
+  document.getElementById('buyProducts').prepend(article.cloneNode(true));
+  document.getElementById('productName').value='';
+  document.getElementById('productPrice').value='';
+  document.getElementById('wilaya').value='';
+  alert('Annonce ajoutée pour cette démonstration !');
+}
+document.getElementById('buyProducts').innerHTML=
+document.getElementById('products').innerHTML;
+</script>
+</body>
+</html>
