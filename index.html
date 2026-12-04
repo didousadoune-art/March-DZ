@@ -1,0 +1,544 @@
+
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#12372b">
+  <title>RIQUET LUBRIFIANTS | Huiles, filtres et additifs</title>
+  <style>
+    :root{--vert:#12372b;--or:#e8b94e;--fond:#f5f6f2;--texte:#17231e}
+    *{box-sizing:border-box}
+    body{margin:0;font-family:Arial,sans-serif;background:var(--fond);color:var(--texte)}
+    header{background:var(--vert);color:white;text-align:center;padding:24px 14px}
+    header h1{margin:0;font-size:clamp(23px,5vw,34px);letter-spacing:1px}
+    header p{margin:8px 0 0;color:#f4d88e}
+    main{max-width:1100px;margin:auto;padding:18px 12px 90px}
+    .intro,.panel{background:white;border-radius:14px;padding:16px;margin:0 0 16px;box-shadow:0 2px 10px #10271a12}
+    .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}
+    .product{background:white;border-radius:14px;padding:14px;box-shadow:0 2px 10px #10271a12;display:flex;flex-direction:column}
+    .product img{width:100%;height:160px;object-fit:contain;background:#fafafa;border-radius:8px}
+    .product h3{font-size:16px;margin:12px 0 6px}
+    .muted{color:#68756e;font-size:13px;line-height:1.5}
+    .price{font-weight:bold;color:#9a3b16;font-size:19px;margin:12px 0}
+    button{border:0;border-radius:9px;background:var(--or);padding:12px 14px;font-weight:bold;cursor:pointer}
+    button.secondary{background:#e8ece8}
+    button:disabled{opacity:.55;cursor:not-allowed}
+    .product button{margin-top:auto}
+    .actions{display:flex;gap:8px;flex-wrap:wrap}
+    input,select,textarea{width:100%;padding:12px;border:1px solid #cbd4ce;border-radius:8px;margin:6px 0 12px;font:inherit}
+    label{font-size:13px;font-weight:bold}
+    h2{margin:0 0 12px}
+    .cartline,.order{border-top:1px solid #e5eae6;padding:12px 0}
+    .total{font-size:19px;font-weight:bold;text-align:right;margin:12px 0}
+    .notice{padding:12px;border-radius:8px;background:#fff6df;margin:10px 0;font-size:13px}
+    .ok{background:#e7f5e9}
+    .error{background:#ffeded;color:#8d2020}
+    .hidden{display:none!important}
+    .admin-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px}
+    .stat{background:#f0f4f0;border-radius:10px;padding:12px}
+    .stat b{display:block;font-size:22px}
+    footer{text-align:center;padding:22px;color:#66736b;font-size:13px}
+    a{color:var(--vert)}
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>RIQUET LUBRIFIANTS</h1>
+  <p>Huiles moteur • Filtres • Additifs • Boîtes automatiques</p>
+  <p>Colonel Amirouche (Riquet), Akbou — Algérie</p>
+</header>
+
+<main>
+  <section class="intro">
+    <h2>Bienvenue chez RIQUET LUBRIFIANTS</h2>
+    <p class="muted">
+      Choisissez vos produits et envoyez votre demande.
+      Le paiement se fait à la livraison.
+      La compatibilité d’une huile doit toujours être vérifiée
+      selon le moteur et les homologations constructeur.
+    </p>
+  </section>
+
+  <section>
+    <h2>Nos produits</h2>
+    <div id="products" class="grid">
+      <p>Chargement des produits…</p>
+    </div>
+  </section>
+
+  <section id="cartPanel" class="panel hidden" style="margin-top:18px">
+    <h2>Votre panier</h2>
+    <div id="cartLines"></div>
+    <div id="cartTotal" class="total"></div>
+
+    <h3>Informations de livraison</h3>
+    <form id="orderForm">
+      <label for="customerName">Nom et prénom</label>
+      <input id="customerName" autocomplete="name" maxlength="90" required>
+
+      <label for="customerPhone">Téléphone</label>
+      <input id="customerPhone" type="tel" autocomplete="tel" maxlength="25" required>
+
+      <label for="wilaya">Wilaya</label>
+      <select id="wilaya" required></select>
+
+      <label for="address">Adresse / commune (facultatif)</label>
+      <input id="address" maxlength="180" autocomplete="street-address">
+
+      <button id="sendOrder" type="submit">Envoyer la commande</button>
+    </form>
+    <p id="orderMessage" class="muted" aria-live="polite"></p>
+  </section>
+
+  <section class="panel" style="margin-top:18px">
+    <h2>Espace administrateur</h2>
+    <p class="muted">
+      Réservé au compte administrateur autorisé.
+      Les droits sont contrôlés par les règles Firebase,
+      pas seulement par cette page.
+    </p>
+
+    <form id="adminLogin">
+      <label for="adminEmail">Adresse e-mail administrateur</label>
+      <input id="adminEmail" type="email" autocomplete="username" required>
+
+      <label for="adminPassword">Mot de passe</label>
+      <input id="adminPassword" type="password" autocomplete="current-password" required>
+
+      <div class="actions">
+        <button type="submit">Se connecter</button>
+        <button id="logout" type="button" class="secondary hidden">Se déconnecter</button>
+      </div>
+    </form>
+
+    <p id="adminMessage" class="muted" aria-live="polite"></p>
+
+    <div id="adminArea" class="hidden">
+      <div class="admin-grid" id="stats"></div>
+      <h3>Commandes reçues</h3>
+      <div id="orders"></div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  RIQUET LUBRIFIANTS — Akbou, Algérie<br>
+  Commande via WhatsApp : 0798718627
+</footer>
+
+<!-- Firebase -->
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+
+<script>
+"use strict";
+
+/*
+  CONFIGURATION :
+  Remplacez les valeurs ci-dessous par celles de votre application Web Firebase.
+  Ne collez jamais ici un mot de passe, une clé privée ou une clé d'API IA.
+*/
+const firebaseConfig = {
+  apiKey: "REMPLACER_PAR_API_KEY",
+  authDomain: "REMPLACER_PAR_AUTH_DOMAIN",
+  databaseURL: "REMPLACER_PAR_DATABASE_URL",
+  projectId: "REMPLACER_PAR_PROJECT_ID",
+  appId: "REMPLACER_PAR_APP_ID"
+};
+
+const WHATSAPP_NUMBER = "213798718627";
+
+/* Produits de démonstration : à remplacer par votre catalogue réel. */
+const PRODUCTS = [
+  {
+    id:"huile-5w30",
+    name:"Total Quartz Ineo MDC 5W-30 — 5 L",
+    price:8500,
+    description:"Exemple de fiche produit. Vérifier la norme exacte avant achat.",
+    image:""
+  },
+  {
+    id:"filtre-huile",
+    name:"Filtre à huile",
+    price:1200,
+    description:"Compatibilité à confirmer selon le véhicule.",
+    image:""
+  },
+  {
+    id:"filtre-air",
+    name:"Filtre à air",
+    price:1500,
+    description:"Compatibilité à confirmer selon le véhicule.",
+    image:""
+  }
+];
+
+const WILAYAS = [
+  "Choisir une wilaya","Adrar","Chlef","Laghouat",
+  "Oum El Bouaghi","Batna","Béjaïa","Biskra","Béchar",
+  "Blida","Bouira","Tamanrasset","Tébessa","Tlemcen",
+  "Tiaret","Tizi Ouzou","Alger","Djelfa","Jijel","Sétif",
+  "Saïda","Skikda","Sidi Bel Abbès","Annaba","Guelma",
+  "Constantine","Médéa","Mostaganem","M'Sila","Mascara",
+  "Ouargla","Oran","El Bayadh","Illizi",
+  "Bordj Bou Arréridj","Boumerdès","El Tarf","Tindouf",
+  "Tissemsilt","El Oued","Khenchela","Souk Ahras",
+  "Tipaza","Mila","Aïn Defla","Naâma","Aïn Témouchent",
+  "Ghardaïa","Relizane"
+];
+
+let auth = null;
+let db = null;
+let cart = {};
+
+const $ = id => document.getElementById(id);
+const money = n => Number(n || 0).toLocaleString("fr-FR") + " DA";
+
+const safeText = value =>
+  String(value ?? "").replace(/[&<>"']/g, c => ({
+    "&":"&amp;",
+    "<":"&lt;",
+    ">":"&gt;",
+    '"':"&quot;",
+    "'":"&#39;"
+  }[c]));
+
+function showMessage(id, msg, kind="") {
+  const el = $(id);
+  el.textContent = msg;
+  el.className = kind;
+}
+
+function firebaseReady() {
+  return firebaseConfig.apiKey.startsWith("AIza") &&
+    !firebaseConfig.authDomain.startsWith("REMPLACER") &&
+    !firebaseConfig.databaseURL.startsWith("REMPLACER") &&
+    !firebaseConfig.projectId.startsWith("REMPLACER") &&
+    !firebaseConfig.appId.startsWith("REMPLACER");
+}
+
+function initFirebase() {
+  if (!firebaseReady()) {
+    showMessage(
+      "orderMessage",
+      "Configuration Firebase à compléter avant d'envoyer des commandes.",
+      "error"
+    );
+    showMessage(
+      "adminMessage",
+      "Ajoutez la configuration Web Firebase dans le code, puis rechargez la page.",
+      "error"
+    );
+    return false;
+  }
+
+  try {
+    firebase.initializeApp(firebaseConfig);
+    auth = firebase.auth();
+    db = firebase.database();
+
+    auth.onAuthStateChanged(user => {
+      $("adminArea").classList.toggle("hidden", !user);
+      $("logout").classList.toggle("hidden", !user);
+      if (user) loadOrders();
+    });
+
+    return true;
+  } catch (e) {
+    showMessage(
+      "adminMessage",
+      "Impossible d'initialiser Firebase. Vérifiez la configuration.",
+      "error"
+    );
+    return false;
+  }
+}
+
+function renderProducts() {
+  $("products").innerHTML = PRODUCTS.map(p => `
+    <article class="product">
+      ${
+        p.image
+        ? `<img src="${safeText(p.image)}" alt="${safeText(p.name)}">`
+        : `<div style="height:160px;display:grid;place-items:center;background:#f2f4f2;border-radius:8px;color:#758078">Photo à ajouter</div>`
+      }
+      <h3>${safeText(p.name)}</h3>
+      <p class="muted">${safeText(p.description)}</p>
+      <div class="price">${money(p.price)}</div>
+      <button type="button" data-add="${safeText(p.id)}">Ajouter au panier</button>
+    </article>
+  `).join("");
+
+  $("products").addEventListener("click", e => {
+    const id = e.target?.dataset?.add;
+    if (id) {
+      cart[id] = (cart[id] || 0) + 1;
+      renderCart();
+    }
+  });
+}
+
+function renderCart() {
+  const ids = Object.keys(cart).filter(id => cart[id] > 0);
+  const panel = $("cartPanel");
+
+  panel.classList.toggle("hidden", ids.length === 0);
+
+  $("cartLines").innerHTML = ids.map(id => {
+    const p = PRODUCTS.find(x => x.id === id);
+    return `
+      <div class="cartline">
+        ${safeText(p.name)} × ${cart[id]} — ${money(p.price * cart[id])}
+        <button type="button" class="secondary" data-remove="${safeText(id)}">
+          Retirer un
+        </button>
+      </div>
+    `;
+  }).join("");
+
+  const total = ids.reduce((s, id) =>
+    s + PRODUCTS.find(p => p.id === id).price * cart[id], 0
+  );
+
+  $("cartTotal").textContent =
+    "Total produits : " + money(total) + " (livraison non comprise)";
+}
+
+$("cartLines").addEventListener("click", e => {
+  const id = e.target?.dataset?.remove;
+  if (id) {
+    cart[id]--;
+    if (cart[id] <= 0) delete cart[id];
+    renderCart();
+  }
+});
+
+WILAYAS.forEach((w, i) => {
+  const o = document.createElement("option");
+  o.value = i ? w : "";
+  o.textContent = w;
+  $("wilaya").appendChild(o);
+});
+
+$("orderForm").addEventListener("submit", async e => {
+  e.preventDefault();
+
+  if (!db) {
+    showMessage(
+      "orderMessage",
+      "Firebase n'est pas encore configuré. La commande n'a pas été enregistrée.",
+      "error"
+    );
+    return;
+  }
+
+  const items = Object.keys(cart).map(id => {
+    const p = PRODUCTS.find(x => x.id === id);
+    return {
+      productId: id,
+      name: p.name,
+      quantity: cart[id],
+      unitPrice: p.price
+    };
+  });
+
+  if (!items.length) return;
+
+  const name = $("customerName").value.trim();
+  const phone = $("customerPhone").value.trim();
+  const wilaya = $("wilaya").value;
+  const address = $("address").value.trim();
+
+  if (!name || !phone || !wilaya) {
+    showMessage(
+      "orderMessage",
+      "Remplissez le nom, le téléphone et la wilaya.",
+      "error"
+    );
+    return;
+  }
+
+  const total = items.reduce(
+    (s, x) => s + x.quantity * x.unitPrice, 0
+  );
+
+  $("sendOrder").disabled = true;
+
+  try {
+    const ref = await db.ref("orders").push({
+      customer: {name, phone, wilaya, address},
+      items,
+      total,
+      currency: "DZD",
+      status: "pending",
+      createdAt: firebase.database.ServerValue.TIMESTAMP
+    });
+
+    let msg =
+      `Bonjour RIQUET LUBRIFIANTS, je souhaite confirmer ma demande ${ref.key} :\n`;
+
+    items.forEach(x => {
+      msg += `- ${x.name} x${x.quantity} : ${money(x.unitPrice * x.quantity)}\n`;
+    });
+
+    msg += `
+Total produits : ${money(total)}
+Nom : ${name}
+Téléphone : ${phone}
+Wilaya : ${wilaya}
+Adresse : ${address}
+Paiement à la livraison.`;
+
+    cart = {};
+    renderCart();
+
+    showMessage(
+      "orderMessage",
+      "Demande enregistrée. WhatsApp va s'ouvrir pour vous permettre de confirmer avec le magasin.",
+      "ok"
+    );
+
+    window.open(
+      `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(msg)}`,
+      "_blank",
+      "noopener"
+    );
+
+    $("orderForm").reset();
+
+  } catch (err) {
+    showMessage(
+      "orderMessage",
+      "Échec de l'enregistrement. Vérifiez les règles Firebase et réessayez.",
+      "error"
+    );
+  } finally {
+    $("sendOrder").disabled = false;
+  }
+});
+
+$("adminLogin").addEventListener("submit", async e => {
+  e.preventDefault();
+
+  if (!auth) {
+    showMessage(
+      "adminMessage",
+      "Complétez d'abord la configuration Firebase.",
+      "error"
+    );
+    return;
+  }
+
+  try {
+    await auth.signInWithEmailAndPassword(
+      $("adminEmail").value.trim(),
+      $("adminPassword").value
+    );
+    showMessage("adminMessage", "Connexion réussie.");
+  } catch (err) {
+    showMessage(
+      "adminMessage",
+      "Connexion refusée. Vérifiez l'e-mail et le mot de passe administrateur.",
+      "error"
+    );
+  }
+});
+
+$("logout").addEventListener("click", () => auth?.signOut());
+
+async function loadOrders() {
+  if (!db) return;
+
+  try {
+    const snap = await db.ref("orders")
+      .orderByChild("createdAt")
+      .limitToLast(100)
+      .once("value");
+
+    const orders = [];
+
+    snap.forEach(child => {
+      orders.push({id: child.key, ...child.val()});
+    });
+
+    orders.reverse();
+
+    const pending = orders.filter(o => o.status === "pending").length;
+    const confirmed = orders.filter(o => o.status === "confirmed").length;
+    const refused = orders.filter(o => o.status === "refused").length;
+
+    $("stats").innerHTML = [
+      ["Commandes affichées", orders.length],
+      ["En attente", pending],
+      ["Confirmées", confirmed],
+      ["Refusées", refused]
+    ].map(x => `
+      <div class="stat">
+        <b>${x[1]}</b>
+        <span>${x[0]}</span>
+      </div>
+    `).join("");
+
+    $("orders").innerHTML = orders.length
+      ? orders.map(o => `
+        <article class="order">
+          <b>${safeText(o.customer?.name)} — ${safeText(o.customer?.phone)}</b>
+          <p class="muted">
+            ${safeText(o.customer?.wilaya)}
+            ${safeText(o.customer?.address || "")}
+          </p>
+          <p>
+            ${(o.items || []).map(i =>
+              `${safeText(i.name)} × ${Number(i.quantity) || 0}`
+            ).join(", ")}
+          </p>
+          <b>${money(o.total)}</b> — Statut : ${safeText(o.status)}
+          <div class="actions" style="margin-top:8px">
+            <button type="button" data-status="confirmed" data-id="${safeText(o.id)}">Confirmer</button>
+            <button type="button" class="secondary" data-status="refused" data-id="${safeText(o.id)}">Refuser</button>
+            <button type="button" class="secondary" data-status="pending" data-id="${safeText(o.id)}">En attente</button>
+          </div>
+        </article>
+      `).join("")
+      : "Aucune commande pour le moment.";
+
+  } catch (e) {
+    showMessage(
+      "adminMessage",
+      "Impossible de lire les commandes. Vérifiez les règles et le compte administrateur.",
+      "error"
+    );
+  }
+}
+
+$("orders").addEventListener("click", async e => {
+  const id = e.target?.dataset?.id;
+  const status = e.target?.dataset?.status;
+
+  if (
+    !id ||
+    !["confirmed", "refused", "pending"].includes(status) ||
+    !auth?.currentUser
+  ) return;
+
+  try {
+    await db.ref("orders/" + id + "/status").set(status);
+    await loadOrders();
+  } catch (e) {
+    showMessage(
+      "adminMessage",
+      "Modification refusée par les règles Firebase.",
+      "error"
+    );
+  }
+});
+
+renderProducts();
+renderCart();
+initFirebase();
+</script>
+</body>
+</html>
